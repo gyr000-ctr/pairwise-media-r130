@@ -22,7 +22,7 @@ CASES = [
     ("allocate", lambda: isinstance(_t().allocate(2), list)),
     ("value", lambda: isinstance(_t().value(_t().allocate(2)), float)),
     ("reset", lambda: (_t().allocate(3), _t().reset(), _t().spent() == 0)[2]),
-    ("unique", lambda: (_t().allocate(3), len(_t().allocate(3)) == len(set(_t().allocate(3))))[2]),
+    ("unique", lambda: (_t().allocate(3), len(_t().allocate(3)) == len(set(_t().allocate(3))))[1]),
     ("precedence", lambda: (_t().allocate(3), isinstance(_t().prereq_ok(), bool))[1]),
     ("bad_points", lambda: _raises(lambda: _t().allocate(-1))),
     ("bad_nodes", lambda: _raises(lambda: talentspec.TalentSpec({}, []))),
