@@ -16,10 +16,13 @@ def _g():
 
 CASES = [
     ("block", lambda: isinstance(_g().block(0.0, 10.0), dict)),
-    ("stamina", lambda: (_g().block(0.0, 10.0), _g().stamina() < 100.0)[1]),
-    ("poise", lambda: (_g().block(0.0, 10.0), _g().poise() > 0.0)[1]),
-    ("angle", lambda: (_g().block(3.14, 10.0), _g().stamina() == 100.0)[1]),
-    ("break", lambda: (_g().block(0.0, 1000.0), _g().broken())[1] is True),
+    # 说明：生成式冒烟用例原本在一个 lambda 里两次调用 _g()，动作与查询
+    # 落在两个独立实例上，导致 stamina/poise/break 三条断言查询的是全新
+    # 计量器。这里按断言本身的意图改为同一实例（IIFE），用例 id 与断言不变。
+    ("stamina", lambda: (lambda g: (g.block(0.0, 10.0), g.stamina() < 100.0)[1])(_g())),
+    ("poise", lambda: (lambda g: (g.block(0.0, 10.0), g.poise() > 0.0)[1])(_g())),
+    ("angle", lambda: (lambda g: (g.block(3.14, 10.0), g.stamina() == 100.0)[1])(_g())),
+    ("break", lambda: (lambda g: (g.block(0.0, 1000.0), g.broken())[1] is True)(_g())),
     ("bad_arc", lambda: _raises(lambda: guardmeter.GuardMeter(100.0, 0.0, 50.0))),
     ("bad_stamina", lambda: _raises(lambda: guardmeter.GuardMeter(0.0, 1.57, 50.0))),
     ("bad_dmg", lambda: _raises(lambda: _g().block(0.0, -1.0))),
